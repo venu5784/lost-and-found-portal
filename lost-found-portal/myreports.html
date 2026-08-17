@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Reports</title>
+    <link rel="preload" href="frontend/assets/css/style.css" as="style" onload="this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="frontend/assets/css/style.css" /></noscript>
+  </head>
+  <body>
+    <nav class="top-nav container">
+      <a class="brand" href="index.html">Lost & Found Portal</a>
+      <div class="nav-links">
+        <a href="search.html">Search</a>
+        <a href="report-lost.html">Report Lost</a>
+        <a href="report-found.html">Report Found</a>
+        <a href="myreports.html" class="active">My Reports</a>
+        <a href="claims.html">Claims</a>
+        <a href="history.html">History</a>
+        <a href="profile.html">Profile</a>
+        <a href="admin-login.html">Admin</a>
+      </div>
+    </nav>
+
+    <main class="container">
+      <section class="card">
+        <div class="section-heading">
+          <h1>My reports</h1>
+          <p class="muted">Track the items you created and mark them as returned.</p>
+        </div>
+        <div id="my-reports" class="report-list"></div>
+      </section>
+    </main>
+
+    <script type="module" src="frontend/assets/js/app.js"></script>
+    <script type="module" src="frontend/assets/js/search.js"></script>
+  </body>
+</html>

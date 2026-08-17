@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Report Found Item</title>
+    <link rel="preload" href="frontend/assets/css/style.css" as="style" onload="this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="frontend/assets/css/style.css" /></noscript>
+  </head>
+  <body>
+    <nav class="top-nav container">
+      <a class="brand" href="index.html">Lost & Found Portal</a>
+      <div class="nav-links">
+        <a href="search.html">Search</a>
+        <a href="report-lost.html">Report Lost</a>
+        <a href="report-found.html" class="active">Report Found</a>
+        <a href="myreports.html">My Reports</a>
+      </div>
+    </nav>
+
+    <main class="container form-page">
+      <section class="card">
+        <div class="section-heading">
+          <h1>Report a found item</h1>
+          <p class="muted">Help someone recover their belongings quickly.</p>
+        </div>
+        <form id="report-form" class="form-stack" data-type="found">
+          <div class="form-grid">
+            <label>
+              Item name
+              <input type="text" name="itemName" required />
+            </label>
+            <label>
+              Category
+              <select name="category">
+                <option>Wallet</option>
+                <option>Phone</option>
+                <option>Keys</option>
+                <option>Bag</option>
+                <option>Document</option>
+                <option>Other</option>
+              </select>
+            </label>
+          </div>
+          <label>
+            Description
+            <textarea name="description" rows="4" required></textarea>
+          </label>
+          <div class="form-grid">
+            <label>
+              Date found
+              <input type="date" name="dateFound" required />
+            </label>
+            <label>
+              Location
+              <input type="text" name="location" required />
+            </label>
+          </div>
+          <div class="form-grid">
+            <label>
+              Contact name
+              <input type="text" name="contactName" required />
+            </label>
+            <label>
+              Contact phone
+              <input type="tel" name="contactPhone" required />
+            </label>
+          </div>
+          <label>
+            Contact email
+            <input type="email" name="contactEmail" required />
+          </label>
+          <label>
+            Upload image
+            <input type="file" name="image" accept="image/*" data-preview-image />
+          </label>
+          <div class="preview-box">
+            <img id="image-preview" src="images/placeholder.svg" alt="Preview" loading="lazy" />
+          </div>
+          <button class="button button-primary" type="submit">Submit report</button>
+          <p id="form-message" class="form-message"></p>
+        </form>
+      </section>
+    </main>
+
+    <script type="module" src="frontend/assets/js/app.js"></script>
+    <script type="module" src="frontend/assets/js/preview.js"></script>
+    <script type="module" src="frontend/assets/js/report.js"></script>
+  </body>
+</html>

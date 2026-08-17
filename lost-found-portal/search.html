@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Search Reports</title>
+      <link rel="preload" href="frontend/assets/css/style.css" as="style" onload="this.rel='stylesheet'" />
+      <noscript><link rel="stylesheet" href="frontend/assets/css/style.css" /></noscript>
+  </head>
+  <body>
+    <nav class="top-nav container">
+      <a class="brand" href="index.html">Lost & Found Portal</a>
+      <div class="nav-links">
+        <a href="search.html" class="active">Search</a>
+        <a href="report-lost.html">Report Lost</a>
+        <a href="report-found.html">Report Found</a>
+        <a href="myreports.html">My Reports</a>
+        <a href="claims.html">Claims</a>
+        <a href="history.html">History</a>
+        <a href="profile.html">Profile</a>
+        <a href="admin-login.html">Admin</a>
+      </div>
+    </nav>
+
+    <main class="container">
+      <section class="card">
+        <div class="section-heading">
+          <h1>Search reports</h1>
+          <p class="muted">Find nearby or recent items by keyword, category, or location.</p>
+        </div>
+        <form id="search-form" class="search-form">
+          <input type="text" id="search-input" placeholder="Search by item name or location" />
+          <select id="category-filter">
+            <option value="">All categories</option>
+            <option>Wallet</option>
+            <option>Phone</option>
+            <option>Keys</option>
+            <option>Bag</option>
+            <option>Document</option>
+            <option>Other</option>
+          </select>
+          <button class="button button-primary" type="submit">Search</button>
+        </form>
+        <div id="search-results" class="report-list"></div>
+      </section>
+    </main>
+
+    <script type="module" src="frontend/assets/js/app.js"></script>
+    <script type="module" src="frontend/assets/js/search.js"></script>
+  </body>
+</html>

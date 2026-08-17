@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Login | Lost & Found Portal</title>
+    <link rel="preload" href="frontend/assets/css/style.css" as="style" onload="this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="frontend/assets/css/style.css" /></noscript>
+  </head>
+  <body>
+    <nav class="top-nav container">
+      <a class="brand" href="index.html">Lost & Found Portal</a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="login.html">User login</a>
+      </div>
+    </nav>
+
+    <main class="container form-page">
+      <section class="card auth-card">
+        <h1>Admin login</h1>
+        <p class="muted">Sign in with your admin account to manage the portal.</p>
+        <form id="login-form" class="form-stack">
+          <label>
+            Email
+            <input type="email" name="email" required />
+          </label>
+          <label>
+            Password
+            <input type="password" name="password" required />
+          </label>
+          <button class="button button-primary" type="submit">Log in</button>
+          <p id="auth-message" class="form-message"></p>
+        </form>
+        <p class="switch-link">
+          Back to <a href="login.html">user login</a>
+        </p>
+      </section>
+    </main>
+
+    <script type="module" src="frontend/assets/js/app.js"></script>
+    <script type="module" src="frontend/assets/js/auth.js"></script>
+  </body>
+</html>

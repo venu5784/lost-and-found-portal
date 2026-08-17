@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register | Lost & Found Portal</title>
+    <link rel="preload" href="frontend/assets/css/style.css" as="style" onload="this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="frontend/assets/css/style.css" /></noscript>
+  </head>
+  <body>
+    <nav class="top-nav container">
+      <a class="brand" href="index.html">Lost & Found Portal</a>
+      <div class="nav-links">
+        <a href="search.html">Search</a>
+        <a href="report-lost.html">Report Lost</a>
+        <a href="report-found.html">Report Found</a>
+      </div>
+    </nav>
+
+    <main class="container form-page">
+      <section class="card auth-card">
+        <h1>Create an account</h1>
+        <p class="muted">Join the portal and start reporting items today.</p>
+        <form id="register-form" class="form-stack">
+          <label>
+            Full name
+            <input type="text" name="name" required />
+          </label>
+          <label>
+            Email
+            <input type="email" name="email" required />
+          </label>
+          <label>
+            Password
+            <input type="password" name="password" minlength="6" required />
+          </label>
+          <button class="button button-primary" type="submit">Register</button>
+          <p id="auth-message" class="form-message"></p>
+        </form>
+        <p class="switch-link">
+          Already have an account? <a href="login.html">Log in</a>
+        </p>
+      </section>
+    </main>
+
+    <script type="module" src="frontend/assets/js/app.js"></script>
+    <script type="module" src="frontend/assets/js/auth.js"></script>
+  </body>
+</html>

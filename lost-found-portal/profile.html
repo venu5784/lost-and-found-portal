@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Profile | Lost & Found Portal</title>
+      <link rel="stylesheet" href="frontend/assets/css/style.css" />
+  </head>
+  <body>
+    <nav class="top-nav container">
+      <a class="brand" href="index.html">Lost & Found Portal</a>
+      <div class="nav-links">
+        <a href="search.html">Search</a>
+        <a href="myreports.html">My Reports</a>
+        <a href="profile.html" class="active">Profile</a>
+      </div>
+    </nav>
+
+    <main class="container">
+      <section class="card">
+        <h1>Profile</h1>
+        <div id="profile-content"></div>
+      </section>
+    </main>
+
+    <script type="module" src="frontend/assets/js/app.js"></script>
+    <script>
+      function renderProfile() {
+        const container = document.getElementById('profile-content');
+        if (!container) return;
+        const user = getCurrentUser();
+        if (!user) {
+          container.innerHTML = '<p class="muted">Please log in to see your profile.</p>';
+          return;
+        }
+
+        const reports = getReports().filter((report) => normalizeEmail(report.createdBy) === normalizeEmail(user.email));
+        const claimsMade = getClaims().filter((claim) => normalizeEmail(claim.claimantEmail) === normalizeEmail(user.email));
+        const claimsReceived = getClaims().filter((claim) => normalizeEmail(claim.reportOwnerEmail) === normalizeEmail(user.email));
+        const delivered = reports.filter((report) => report.status === 'delivered').length;
+        const recentReports = [...reports].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)).slice(0, 3);
+
+        container.innerHTML = `
+          <div class="profile-top">
+            <div class="profile-avatar"><img src="frontend/assets/images/placeholder.svg" alt="Avatar" loading="lazy" /></div>
+            <div>
+              <div class="stats-row">
+                <div class="card"><strong>${reports.length}</strong><div class="muted">Reports</div></div>
+                <div class="card"><strong>${claimsMade.length}</strong><div class="muted">Claims made</div></div>
+                <div class="card"><strong>${claimsReceived.length}</strong><div class="muted">Claims received</div></div>
+              </div>
+              <div class="profile-grid">
+                <article class="card">
+                  <h3>Account details</h3>
+                  <p><strong>Name:</strong> ${user.name}</p>
+                  <p><strong>Email:</strong> ${user.email}</p>
+                  <p><strong>Role:</strong> ${user.role || 'user'}</p>
+                </article>
+                <article class="card">
+                  <h3>Activity summary</h3>
+                  <p><strong>Reports submitted:</strong> ${reports.length}</p>
+                  <p><strong>Delivered items:</strong> ${delivered}</p>
+                </article>
+              </div>
+            </div>
+          </div>
+          <article class="card">
+            <h3>Recent reports</h3>
+            ${recentReports.length ? `<ul class="mini-list">${recentReports.map((report) => `<li>${report.itemName} • ${report.status}</li>`).join('')}</ul>` : '<p class="muted">No reports yet.</p>'}
+          </article>
+          <div class="action-row" style="margin-top: 1rem;">
+            <a class="button button-secondary" href="index.html">Back to home</a>
+            <a class="button button-secondary" href="myreports.html">View my reports</a>
+          </div>
+        `;
+      }
+      document.addEventListener('DOMContentLoaded', renderProfile);
+    </script>
+  </body>
+</html>

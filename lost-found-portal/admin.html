@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard | Lost & Found Portal</title>
+    <link rel="preload" href="frontend/assets/css/style.css" as="style" onload="this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="frontend/assets/css/style.css" /></noscript>
+  </head>
+  <body>
+    <nav class="top-nav container">
+      <a class="brand" href="index.html">Lost & Found Portal</a>
+      <div class="nav-links">
+        <a href="admin.html" class="active">Admin</a>
+      <button id="admin-logout" class="button button-secondary">Logout</button>
+      <a href="history.html">History</a>
+      </div>
+    </nav>
+
+    <main class="container">
+      <section class="card">
+        <h1>Admin dashboard</h1>
+        <div id="admin-content" class="dashboard-grid"></div>
+      </section>
+    </main>
+
+    <script type="module" src="frontend/assets/js/app.js"></script>
+    <script>
+      function ensureAdminAccess() {
+        const user = getCurrentUser();
+        if (!user || user.role !== 'admin') {
+          window.location.href = 'admin-login.html';
+          return false;
+        }
+        return true;
+      }
+
+      function renderAdmin() {
+        if (!ensureAdminAccess()) return;
+        const container = document.getElementById('admin-content');
+        if (!container) return;
+        const user = getCurrentUser();
+
+        const reports = getReports();
+        const claims = getClaims();
+        const users = getUsers();
+        const pendingClaims = claims.filter((claim) => claim.status === 'pending').length;
+        const acceptedClaims = claims.filter((claim) => claim.status === 'accepted').length;
+        const deliveredReports = reports.filter((report) => report.status === 'delivered').length;
+        const returnedReports = reports.filter((report) => report.status === 'returned').length;
+        const recentReports = [...reports].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)).slice(0, 4);
+        const recentClaims = [...claims].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)).slice(0, 4);
+
+        container.innerHTML = `
+          <article class="card"><h3>Current admin</h3><p>${user.name} (${user.email})</p></article>
+          <article class="card"><h3>Reports</h3><p>${reports.length} total reports</p></article>
+          <article class="card"><h3>Pending claims</h3><p>${pendingClaims} waiting</p></article>
+          <article class="card"><h3>Delivered items</h3><p>${deliveredReports} completed</p></article>
+          <article class="card"><h3>Returned items</h3><p>${returnedReports} archived</p></article>
+          <article class="card"><h3>Accepted claims</h3><p>${acceptedClaims} in progress</p></article>
+          <article class="card"><h3>Users</h3><p>${users.length} accounts registered</p></article>
+          <article class="card"><h3>Recent reports</h3><ul class="mini-list">${recentReports.map((report) => `<li>${report.itemName} • ${report.status}</li>`).join('')}</ul></article>
+          <article class="card"><h3>Recent claims</h3><ul class="mini-list">${recentClaims.map((claim) => `<li>${claim.claimantName || claim.claimantEmail} • ${claim.status}</li>`).join('')}</ul></article>
+          <article class="card">
+            <h3>Manage users</h3>
+            <div id="admin-users"></div>
+          </article>
+          <article class="card">
+            <h3>Manage claims</h3>
+            <div id="admin-claims"></div>
+          </article>
+          <article class="card">
+            <h3>Manage reports</h3>
+            <div id="admin-reports"></div>
+          </article>
+        `;
+
+        renderAdminUsers(users);
+        renderAdminClaims(claims);
+        renderAdminReports(reports);
+      }
+
+      function renderAdminUsers(users) {
+        const container = document.getElementById('admin-users');
+        if (!container) return;
+        container.innerHTML = '';
+        if (!users.length) {
+          container.innerHTML = '<p class="muted">No registered users.</p>';
+          return;
+        }
+        const currentUser = getCurrentUser();
+        users.forEach((user) => {
+          const row = document.createElement('div');
+          row.className = 'action-row';
+          const isSelf = currentUser && user.id === currentUser.id;
+          const roleLabel = user.role === 'admin' ? '• Admin' : '• User';
+          const controls = [];
+
+          if (!isSelf) {
+            if (user.role !== 'admin') {
+              controls.push('<button class="button button-secondary" data-user-promote="' + user.id + '">Promote</button>');
+              controls.push('<button class="button button-danger" data-user-delete="' + user.id + '">Delete</button>');
+            } else {
+              controls.push('<button class="button button-secondary" data-user-demote="' + user.id + '">Demote</button>');
+            }
+          }
+
+          row.innerHTML = `
+            <span>${user.name} (${user.email}) ${roleLabel}</span>
+            ${controls.join('')}
+          `;
+
+          const promoteButton = row.querySelector('[data-user-promote]');
+          if (promoteButton) {
+            promoteButton.addEventListener('click', () => {
+              setUserRole(user.id, 'admin');
+              renderAdmin();
+            });
+          }
+
+          const demoteButton = row.querySelector('[data-user-demote]');
+          if (demoteButton) {
+            demoteButton.addEventListener('click', () => {
+              if (window.confirm('Demote this admin to user?')) {
+                setUserRole(user.id, 'user');
+                renderAdmin();
+              }
+            });
+          }
+
+          const deleteButton = row.querySelector('[data-user-delete]');
+          if (deleteButton) {
+            deleteButton.addEventListener('click', () => {
+              if (window.confirm('Delete this user?')) {
+                deleteUser(user.id);
+                renderAdmin();
+              }
+            });
+          }
+          container.appendChild(row);
+        });
+      }
+
+      function renderAdminClaims(claims) {
+        const container = document.getElementById('admin-claims');
+        if (!container) return;
+        container.innerHTML = '';
+        if (!claims.length) {
+          container.innerHTML = '<p class="muted">No claims available.</p>';
+          return;
+        }
+        claims.forEach((claim) => {
+          const report = getReports().find((item) => item.id === claim.reportId);
+          const row = document.createElement('div');
+          row.className = 'action-row';
+          const reportTitle = report ? report.itemName : 'Unknown item';
+          const actionButtons = [];
+
+          if (claim.status === 'pending') {
+            actionButtons.push('<button class="button button-secondary" data-accept-claim="' + claim.id + '">Accept</button>');
+            actionButtons.push('<button class="button button-danger" data-reject-claim="' + claim.id + '">Reject</button>');
+          }
+
+          if (claim.status === 'accepted') {
+            actionButtons.push('<button class="button button-primary" data-deliver-claim="' + claim.id + '">Mark delivered</button>');
+          }
+
+          row.innerHTML = `
+            <span>${reportTitle} • ${claim.claimantName || claim.claimantEmail} • ${claim.status}</span>
+            ${actionButtons.join('')}
+          `;
+
+          const acceptButton = row.querySelector('[data-accept-claim]');
+          if (acceptButton) {
+            acceptButton.addEventListener('click', () => {
+              updateClaimStatus(claim.id, 'accepted');
+              renderAdmin();
+            });
+          }
+
+          const rejectButton = row.querySelector('[data-reject-claim]');
+          if (rejectButton) {
+            rejectButton.addEventListener('click', () => {
+              if (window.confirm('Reject this claim?')) {
+                updateClaimStatus(claim.id, 'rejected');
+                renderAdmin();
+              }
+            });
+          }
+
+          const deliverButton = row.querySelector('[data-deliver-claim]');
+          if (deliverButton) {
+            deliverButton.addEventListener('click', () => {
+              updateClaimStatus(claim.id, 'delivered');
+              renderAdmin();
+            });
+          }
+          container.appendChild(row);
+        });
+      }
+
+      function renderAdminReports(reports) {
+        const container = document.getElementById('admin-reports');
+        if (!container) return;
+        container.innerHTML = '';
+        if (!reports.length) {
+          container.innerHTML = '<p class="muted">No reports available.</p>';
+          return;
+        }
+        reports.slice(0, 8).forEach((report) => {
+          const row = document.createElement('div');
+          row.className = 'action-row';
+          const actions = [];
+          if (report.status !== 'delivered') {
+            actions.push('<button class="button button-primary" data-report-deliver="' + report.id + '">Deliver</button>');
+          }
+          if (report.status !== 'returned') {
+            actions.push('<button class="button button-secondary" data-report-return="' + report.id + '">Return</button>');
+          }
+          if (report.status !== 'active') {
+            actions.push('<button class="button button-secondary" data-report-reset="' + report.id + '">Set active</button>');
+          }
+          actions.push('<button class="button button-danger" data-report-delete="' + report.id + '">Delete</button>');
+
+          row.innerHTML = `
+            <span>${report.itemName} • ${report.category} • ${report.status}</span>
+            ${actions.join('')}
+          `;
+
+          const deliverButton = row.querySelector('[data-report-deliver]');
+          if (deliverButton) {
+            deliverButton.addEventListener('click', () => {
+              changeReportStatus(report.id, 'delivered');
+              renderAdmin();
+            });
+          }
+
+          const returnButton = row.querySelector('[data-report-return]');
+          if (returnButton) {
+            returnButton.addEventListener('click', () => {
+              changeReportStatus(report.id, 'returned');
+              renderAdmin();
+            });
+          }
+
+          const resetButton = row.querySelector('[data-report-reset]');
+          if (resetButton) {
+            resetButton.addEventListener('click', () => {
+              changeReportStatus(report.id, 'active');
+              renderAdmin();
+            });
+          }
+
+          const deleteButton = row.querySelector('[data-report-delete]');
+          if (deleteButton) {
+            deleteButton.addEventListener('click', () => {
+              if (window.confirm('Delete this report?')) {
+                deleteReport(report.id);
+                renderAdmin();
+              }
+            });
+          }
+          container.appendChild(row);
+        });
+      }
+
+      function setUserRole(userId, role) {
+        const users = getUsers();
+        const user = users.find((entry) => entry.id === userId);
+        if (!user) return;
+        user.role = role;
+        saveUsers(users);
+      }
+
+      function changeReportStatus(reportId, status) {
+        const reports = getReports();
+        const report = reports.find((entry) => entry.id === reportId);
+        if (!report) return;
+        report.status = status;
+        saveReports(reports);
+      }
+
+      function updateClaimStatus(claimId, status) {
+        const claims = getClaims();
+        const claim = claims.find((entry) => entry.id === claimId);
+        if (!claim) return;
+        claim.status = status;
+        saveClaims(claims);
+
+        const report = getReports().find((entry) => entry.id === claim.reportId);
+        if (!report) return;
+        if (status === 'accepted') {
+          report.status = 'claimed';
+        } else if (status === 'rejected') {
+          report.status = 'active';
+        } else if (status === 'delivered') {
+          report.status = 'delivered';
+        }
+        saveReports(getReports());
+      }
+
+      function handleAdminLogout() {
+        const logoutButton = document.getElementById('admin-logout');
+        if (!logoutButton) return;
+        logoutButton.addEventListener('click', () => {
+          clearCurrentUser();
+          window.location.href = 'admin-login.html';
+        });
+      }
+
+      function listenForAdminSessionChanges() {
+        window.addEventListener('storage', (event) => {
+          if (event.key !== STORAGE_KEYS.currentUser) return;
+          if (!ensureAdminAccess()) return;
+          renderAdmin();
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        renderAdmin();
+        handleAdminLogout();
+        listenForAdminSessionChanges();
+      });
+    </script>
+  </body>
+</html>

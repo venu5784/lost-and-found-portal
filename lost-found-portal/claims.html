@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Claims | Lost & Found Portal</title>
+    <link rel="preload" href="frontend/assets/css/style.css" as="style" onload="this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="frontend/assets/css/style.css" /></noscript>
+  </head>
+  <body>
+    <nav class="top-nav container">
+      <a class="brand" href="index.html">Lost & Found Portal</a>
+      <div class="nav-links">
+        <a href="search.html">Search</a>
+        <a href="myreports.html">My Reports</a>
+        <a href="claims.html" class="active">Claims</a>
+      </div>
+    </nav>
+
+    <main class="container">
+      <section class="card">
+        <div class="section-heading">
+          <h1>Claims</h1>
+          <p class="muted">Review claim requests and confirm item handover.</p>
+        </div>
+        <p id="delivery-message" class="form-message"></p>
+        <div id="claims-list" class="report-list"></div>
+      </section>
+    </main>
+
+    <script type="module" src="frontend/assets/js/app.js"></script>
+    <script type="module" src="frontend/assets/js/search.js"></script>
+    <script>
+      function showClaimsMessage(message, isError = false) {
+        const messageEl = document.getElementById('delivery-message');
+        if (!messageEl) return;
+        messageEl.textContent = message;
+        messageEl.style.color = isError ? '#dc2626' : '#0f766e';
+      }
+
+      function updateClaimStatus(claimId, status) {
+        const allClaims = getClaims();
+        const claim = allClaims.find((entry) => entry.id === claimId);
+        if (!claim) return false;
+
+        claim.status = status;
+        saveClaims(allClaims);
+
+        const report = getReports().find((entry) => entry.id === claim.reportId);
+        if (status === 'rejected' && report && report.status === 'claimed') {
+          report.status = 'active';
+          saveReports(getReports());
+        }
+        return true;
+      }
+
+      function renderClaims() {
+        const container = document.getElementById('claims-list');
+        if (!container) return;
+        const currentUser = getCurrentUser();
+        if (!currentUser) {
+          container.innerHTML = '<p class="muted">Please log in to view claims.</p>';
+          showClaimsMessage('');
+          return;
+        }
+        const claims = getClaims().filter((claim) => normalizeEmail(claim.reportOwnerEmail) === normalizeEmail(currentUser.email) || normalizeEmail(claim.claimantEmail) === normalizeEmail(currentUser.email));
+        container.innerHTML = '';
+        showClaimsMessage('');
+        if (!claims.length) {
+          container.innerHTML = '<p class="muted">No claims yet.</p>';
+          return;
+        }
+        claims.forEach((claim) => {
+          const report = getReports().find((entry) => entry.id === claim.reportId);
+          const item = document.createElement('article');
+          item.className = 'report-item';
+          const isOwner = normalizeEmail(currentUser.email) === normalizeEmail(claim.reportOwnerEmail);
+          const isClaimant = normalizeEmail(currentUser.email) === normalizeEmail(claim.claimantEmail);
+          const counterpartName = isOwner ? claim.claimantName : report?.createdByName || claim.reportOwnerEmail;
+          const statusLabel = claim.status.charAt(0).toUpperCase() + claim.status.slice(1);
+          const actionButtons = [];
+
+          if (isOwner && claim.status === 'pending') {
+            actionButtons.push('<button class="button button-secondary" data-accept="' + claim.id + '">Accept</button>');
+            actionButtons.push('<button class="button button-danger" data-reject="' + claim.id + '">Reject</button>');
+          }
+
+          if (isOwner && claim.status === 'accepted') {
+            actionButtons.push('<button class="button button-primary" data-deliver="' + claim.id + '">Mark delivered</button>');
+          }
+
+          if (isClaimant && claim.status === 'pending') {
+            actionButtons.push('<span class="muted">Awaiting owner response</span>');
+          }
+
+          if (isClaimant && claim.status === 'accepted') {
+            actionButtons.push('<span class="muted">Claim accepted — waiting delivery</span>');
+          }
+
+          if (isClaimant && claim.status === 'rejected') {
+            actionButtons.push('<span class="muted">Claim rejected</span>');
+          }
+
+          item.innerHTML = `
+            <h3>${report ? report.itemName : 'Unknown report'}</h3>
+            <p class="muted">Claim status: ${statusLabel}</p>
+            <p><strong>Item owner:</strong> ${report ? report.createdByName || report.createdBy : 'Unknown'}</p>
+            <p><strong>Claimant:</strong> ${claim.claimantName || claim.claimantEmail}</p>
+            <p>${report ? report.category + ' • ' + report.location : ''}</p>
+            <div class="action-row">
+              ${actionButtons.join('')}
+            </div>
+          `;
+
+          const acceptButton = item.querySelector('[data-accept]');
+          if (acceptButton) {
+            acceptButton.addEventListener('click', () => {
+              updateClaimStatus(claim.id, 'accepted');
+              renderClaims();
+            });
+          }
+
+          const rejectButton = item.querySelector('[data-reject]');
+          if (rejectButton) {
+            rejectButton.addEventListener('click', () => {
+              if (window.confirm('Reject this claim request?')) {
+                updateClaimStatus(claim.id, 'rejected');
+                showClaimsMessage('Claim request rejected.');
+                renderClaims();
+              }
+            });
+          }
+
+          const deliverButton = item.querySelector('[data-deliver]');
+          if (deliverButton) {
+            deliverButton.addEventListener('click', () => {
+              if (report && markDelivered(report.id)) {
+                showClaimsMessage('Item has been delivered successfully.');
+                renderClaims();
+              } else {
+                showClaimsMessage('Unable to mark the item as delivered.', true);
+              }
+            });
+          }
+
+          container.appendChild(item);
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', renderClaims);
+    </script>
+  </body>
+</html>

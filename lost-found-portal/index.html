@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lost & Found Portal</title>
+    <link rel="preload" href="frontend/assets/css/style.css" as="style" onload="this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="frontend/assets/css/style.css" /></noscript>
+  </head>
+  <body>
+    <header class="hero">
+      <nav class="top-nav container">
+        <a class="brand" href="index.html">Lost & Found Portal</a>
+        <div class="nav-links">
+          <a href="search.html">Search</a>
+          <a href="report-lost.html">Report Lost</a>
+          <a href="report-found.html">Report Found</a>
+          <a href="myreports.html">My Reports</a>
+          <a href="claims.html">Claims</a>
+          <a href="history.html">History</a>
+          <a href="profile.html">Profile</a>
+          <a href="admin-login.html">Admin</a>
+          <span id="user-badge" class="user-badge">Guest</span>
+          <a id="auth-link" href="login.html">Login</a>
+        </div>
+      </nav>
+      <div class="hero-content container">
+        <div>
+          <p class="eyebrow">Community recovery made simple</p>
+          <h1>Reunite people with the things they care about.</h1>
+          <p class="hero-text">
+            Report a lost item, post something you found, and search the community feed in minutes.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="report-lost.html">Report a Lost Item</a>
+            <a class="button button-secondary" href="report-found.html">Report a Found Item</a>
+          </div>
+        </div>
+        <div class="hero-panel">
+          <h2>How it works</h2>
+          <ul>
+            <li>Register and log in</li>
+            <li>Post item details with location</li>
+            <li>Search and connect with the finder or owner</li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <section class="stats-grid">
+        <article class="card stat-card">
+          <strong id="stats-reports">0</strong>
+          <span>Community reports</span>
+        </article>
+        <article class="card stat-card">
+          <strong id="stats-returned">0</strong>
+          <span>Returned items</span>
+        </article>
+        <article class="card stat-card">
+          <strong id="stats-users">0</strong>
+          <span>Registered users</span>
+        </article>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <h2>Recent reports</h2>
+          <a class="text-link" href="search.html">Browse all</a>
+        </div>
+        <div id="recent-reports" class="report-list"></div>
+      </section>
+    </main>
+  
+    <script type="module" src="frontend/assets/js/app.js"></script>
+    <script type="module" src="frontend/assets/js/search.js"></script>
+  </body>
+</html>
